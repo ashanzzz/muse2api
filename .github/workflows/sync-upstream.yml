@@ -34,7 +34,9 @@ jobs:
           echo "merge API HTTP ${code}"
           cat /tmp/merge.json || true
           echo
-          if grep -qi "already up to date" /tmp/merge.json; then
+          merge_type=$(jq -r '.merge_type // "unknown"' /tmp/merge.json 2>/dev/null || echo unknown)
+          echo "merge_type=${merge_type}"
+          if [ "$merge_type" = "none" ] || grep -qi "already up to date" /tmp/merge.json; then
             echo "upstream 无新提交"
             echo "merged=false" >> "$GITHUB_OUTPUT"
             exit 0
